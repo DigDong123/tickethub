@@ -1,5 +1,6 @@
 package com.tickethub.event;
 
+import com.tickethub.event.exceptions.DuplicateEventException;
 import com.tickethub.event.exceptions.EventNotFoundException;
 import jdk.jfr.Description;
 import org.junit.jupiter.api.Test;
@@ -15,8 +16,7 @@ import java.util.Optional;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
-import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.when;
+import static org.mockito.Mockito.*;
 
 
 @ExtendWith(MockitoExtension.class)
@@ -30,7 +30,7 @@ public class EventServiceTest {
 
 
     private Event event(Long id, EventCategory category, LocalDateTime startsAt) {
-        return new Event(id, "Event " + id, category, "Rabat", startsAt, 100, 0, BigDecimal.TEN);
+        return new Event(id, "Test event", category, "Rabat", startsAt, 100, 0, BigDecimal.TEN);
     }
 
     @Test
@@ -80,9 +80,34 @@ public class EventServiceTest {
     }
 
 
+    @Test
+    void createSavesNewEvent() {
+        Event newEvent = event(null, EventCategory.THEATRE, LocalDateTime.of(2027, 4, 1, 20, 0));
+        Event saved = event(10L, EventCategory.THEATRE, LocalDateTime.of(2027, 4, 1, 20, 0));
+
+        when(repository.findAll()).thenReturn(List.of());
+        when(repository.save(newEvent)).thenReturn(saved);
 
 
+        Event result = service.create(newEvent);
 
+        assertThat(result.id()).isEqualTo(10L);
+        verify(repository).save(newEvent);
+    }
+
+
+    @Test
+    void createRejectsDuplicateTitleAndDate() {
+        LocalDateTime date = LocalDateTime.of(2027, 4, 1, 20, 0);
+        Event existing = event(1L, EventCategory.THEATRE, date);
+        Event duplicate = event(null, EventCategory.THEATRE, date);
+        when(repository.findAll()).thenReturn(List.of(existing));
+
+        assertThatThrownBy(() -> service.create(duplicate))
+                .isInstanceOf(DuplicateEventException.class);
+
+        verify(repository, never()).save(any(Event.class));
+    }
 
 
 
