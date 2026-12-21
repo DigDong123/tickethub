@@ -1,6 +1,7 @@
 package com.tickethub.event;
 
 
+import com.tickethub.event.exceptions.DuplicateEventException;
 import com.tickethub.event.exceptions.EventNotFoundException;
 import org.springframework.stereotype.Service;
 
@@ -27,6 +28,17 @@ public class EventService {
     public Event findById(Long id) {
         return repository.findById(id)
                 .orElseThrow(() -> new EventNotFoundException(id));
+    }
+
+
+    public Event create(Event event) {
+        boolean duplicate = repository.findAll().stream()
+                .anyMatch(existing -> existing.title().equalsIgnoreCase(event.title())
+                        && existing.startsAt().equals(event.startsAt()));
+        if (duplicate) {
+            throw new DuplicateEventException(event.title(), event.startsAt());
+        }
+        return repository.save(event);
     }
 
 }
