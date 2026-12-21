@@ -5,7 +5,6 @@ import org.springframework.web.bind.annotation.ResponseStatus;
 
 import java.time.LocalDateTime;
 
-@ResponseStatus(HttpStatus.CONFLICT)
 public class DuplicateEventException extends RuntimeException {
 
     public DuplicateEventException(String title, LocalDateTime startsAt) {
