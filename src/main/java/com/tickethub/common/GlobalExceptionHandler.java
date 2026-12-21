@@ -30,7 +30,7 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
     public ProblemDetail handleNotFound(EventNotFoundException ex) {
         ProblemDetail prob = ProblemDetail.forStatusAndDetail(HttpStatus.NOT_FOUND, ex.getMessage());
 
-        prob.setTitle("Event Not found");
+        prob.setTitle("Event not found");
         return prob;
 
     }
